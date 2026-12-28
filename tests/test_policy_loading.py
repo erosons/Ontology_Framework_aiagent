@@ -12,18 +12,22 @@ def parts(energy):
     return (
         Ontology.from_turtle(energy / "ontology.ttl"),
         yaml.safe_load((energy / "policy.yaml").read_text()),
-        yaml.safe_load((energy / "catalog.yaml").read_text()))
+        yaml.safe_load((energy / "catalog.yaml").read_text()),
+    )
 
 
-@pytest.mark.parametrize("change", [
-    lambda p, c: p["purposes"]["load_forecast"].update(prohibits=["CustmerData"]),
-    lambda p, c: p["purposes"]["load_forecast"].update(needs=[]),
-    lambda p, c: p["people"]["maria"].update(roles=["boss"]),
-    lambda p, c: p["agents"]["forecast-agent"].update(owner=""),
-    lambda p, c: p["agents"]["forecast-agent"].update(purposes=["anything"]),
-    lambda p, c: p["agents"]["forecast-agent"].update(actions=["read", "delete"]),
-    lambda p, c: c["resources"]["invoices"]["columns"].update(email="Contact"),
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda p, c: p["purposes"]["load_forecast"].update(prohibits=["CustmerData"]),
+        lambda p, c: p["purposes"]["load_forecast"].update(needs=[]),
+        lambda p, c: p["people"]["maria"].update(roles=["boss"]),
+        lambda p, c: p["agents"]["forecast-agent"].update(owner=""),
+        lambda p, c: p["agents"]["forecast-agent"].update(purposes=["anything"]),
+        lambda p, c: p["agents"]["forecast-agent"].update(actions=["read", "delete"]),
+        lambda p, c: c["resources"]["invoices"]["columns"].update(email="Contact"),
+    ],
+)
 def test_mistakes_stop_the_gate_from_starting(parts, change):
     ontology, policy, catalog = parts
     policy, catalog = copy.deepcopy(policy), copy.deepcopy(catalog)

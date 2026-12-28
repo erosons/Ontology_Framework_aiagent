@@ -35,12 +35,20 @@ class TaskStore:
         task = Task(
             str(uuid.uuid4()), person, agent, purpose, frozenset(projects), datetime.now(UTC) + ttl
         )
-        row = (task.id, person, agent, purpose, json.dumps(sorted(projects)),
-               task.expires_at.isoformat())
+        row = (
+            task.id,
+            person,
+            agent,
+            purpose,
+            json.dumps(sorted(projects)),
+            task.expires_at.isoformat(),
+        )
         with self._lock, self._db:
             self._db.execute(
                 "INSERT INTO tasks (id,person,agent,purpose,projects,expires_at) "
-                "VALUES (?,?,?,?,?,?)", row)
+                "VALUES (?,?,?,?,?,?)",
+                row,
+            )
         return task
 
     def get(self, task_id: str) -> Task | None:
@@ -49,8 +57,12 @@ class TaskStore:
         if row is None:
             return None
         return Task(
-            row["id"], row["person"], row["agent"], row["purpose"],
-            frozenset(json.loads(row["projects"])), datetime.fromisoformat(row["expires_at"]),
+            row["id"],
+            row["person"],
+            row["agent"],
+            row["purpose"],
+            frozenset(json.loads(row["projects"])),
+            datetime.fromisoformat(row["expires_at"]),
             bool(row["open"]),
         )
 
@@ -64,17 +76,24 @@ class TaskStore:
         with self._lock, self._db:
             self._db.execute(
                 "INSERT OR IGNORE INTO approvals VALUES (?,?,?,?,?,?,'pending')",
-                (str(uuid.uuid4()), *key))
-            return dict(self._db.execute(
-                "SELECT * FROM approvals WHERE task_id=? AND action=? AND resource=? "
-                "AND columns=? AND policy_version=?", key).fetchone())
+                (str(uuid.uuid4()), *key),
+            )
+            return dict(
+                self._db.execute(
+                    "SELECT * FROM approvals WHERE task_id=? AND action=? AND resource=? "
+                    "AND columns=? AND policy_version=?",
+                    key,
+                ).fetchone()
+            )
 
     def status(self, task_id: str, action: str, resource: str, columns, version: str) -> str | None:
         key = (task_id, action, resource, json.dumps(sorted(columns)), version)
         with self._lock:
             row = self._db.execute(
                 "SELECT status FROM approvals WHERE task_id=? AND action=? AND resource=? "
-                "AND columns=? AND policy_version=?", key).fetchone()
+                "AND columns=? AND policy_version=?",
+                key,
+            ).fetchone()
         return row["status"] if row else None
 
     def approval(self, approval_id: str) -> dict | None:
@@ -86,5 +105,6 @@ class TaskStore:
         with self._lock, self._db:
             done = self._db.execute(
                 "UPDATE approvals SET status=? WHERE id=? AND status='pending'",
-                ("approved" if approve else "refused", approval_id))
+                ("approved" if approve else "refused", approval_id),
+            )
         return done.rowcount == 1

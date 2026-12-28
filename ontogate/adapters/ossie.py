@@ -52,7 +52,9 @@ def load(
         raise OntologyError("the Ossie ontology has no concepts")
     classes = {
         c["name"]: DataClass(
-            name=c["name"], label=c["name"], definition=c.get("description", "").strip(),
+            name=c["name"],
+            label=c["name"],
+            definition=c.get("description", "").strip(),
             parents=set(c.get("extends") or ()) - BUILT_IN,
         )
         for c in concepts

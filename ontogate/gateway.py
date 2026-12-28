@@ -42,7 +42,11 @@ class Gateway:
     # --- Steps only a person can take ---
 
     def open_task(
-        self, person_token: str, agent: str, purpose: str, projects: list[str],
+        self,
+        person_token: str,
+        agent: str,
+        purpose: str,
+        projects: list[str],
         ttl: timedelta = timedelta(hours=1),
     ) -> Task:
         who = self.verifier.verify(person_token, "person")
@@ -57,9 +61,16 @@ class Gateway:
         if not set(projects) <= known:
             raise NotAllowed("The task names an unknown project.")
         task = self.tasks.create(who.person, agent, purpose, projects, ttl)
-        self.ledger.append({
-            "event": "task_opened", "person": who.person, "agent": agent, "task": task.id,
-            "purpose": purpose, "projects": sorted(projects)})
+        self.ledger.append(
+            {
+                "event": "task_opened",
+                "person": who.person,
+                "agent": agent,
+                "task": task.id,
+                "purpose": purpose,
+                "projects": sorted(projects),
+            }
+        )
         return task
 
     def _own_task(self, person_token: str, task_id: str) -> tuple[Identity, Task]:
@@ -80,30 +91,46 @@ class Gateway:
             raise NotAllowed("There is no such request.")
         who, task = self._own_task(person_token, item["task_id"])
         # Record the intent first, so no approval can take effect without an entry.
-        self.ledger.append({
-            "event": "approval_answered", "person": who.person, "task": task.id,
-            "approval": approval_id, "resource": item["resource"], "approve": approve})
+        self.ledger.append(
+            {
+                "event": "approval_answered",
+                "person": who.person,
+                "task": task.id,
+                "approval": approval_id,
+                "resource": item["resource"],
+                "approve": approve,
+            }
+        )
         if not self.tasks.answer(approval_id, approve):
             raise NotAllowed("This request was already answered.")
 
     # --- The only path from an agent to data ---
 
     def request(
-        self, agent_token: str, resource: str, columns: list[str], action: str = "read",
+        self,
+        agent_token: str,
+        resource: str,
+        columns: list[str],
+        action: str = "read",
         limit: int = DEFAULT_ROWS,
     ) -> AccessResult:
         try:
             who = self.verifier.verify(agent_token, "agent")
         except AuthenticationError:
-            self.ledger.append({
-                "event": "request", "effect": "deny", "code": "not_authenticated"})
+            self.ledger.append({"event": "request", "effect": "deny", "code": "not_authenticated"})
             raise
         wanted = tuple(dict.fromkeys(columns))
         version = self.engine.version
         key = (who.task_id, action, resource, wanted, version)
         decision = self.engine.decide(
-            person=who.person, agent=who.agent, task=self.tasks.get(who.task_id), action=action,
-            resource=resource, columns=wanted, approved=self.tasks.status(*key) == "approved")
+            person=who.person,
+            agent=who.agent,
+            task=self.tasks.get(who.task_id),
+            action=action,
+            resource=resource,
+            columns=wanted,
+            approved=self.tasks.status(*key) == "approved",
+        )
         approval_id = None
         if decision.effect is Effect.ASK:
             item = self.tasks.ask(*key)
@@ -111,12 +138,23 @@ class Gateway:
             if item["status"] == "refused":
                 decision = Decision(Effect.DENY, "person_refused", "The person refused this.")
                 approval_id = None
-        seq = self.ledger.append({
-            "event": "request", "person": who.person, "agent": who.agent, "task": who.task_id,
-            "token": who.token_id, "action": action, "resource": resource,
-            "columns": list(wanted), "effect": decision.effect.value, "code": decision.code,
-            "data_classes": list(decision.data_classes), "policy": version,
-            "agent_version": str(self.engine.agents.get(who.agent, {}).get("version", ""))})
+        seq = self.ledger.append(
+            {
+                "event": "request",
+                "person": who.person,
+                "agent": who.agent,
+                "task": who.task_id,
+                "token": who.token_id,
+                "action": action,
+                "resource": resource,
+                "columns": list(wanted),
+                "effect": decision.effect.value,
+                "code": decision.code,
+                "data_classes": list(decision.data_classes),
+                "policy": version,
+                "agent_version": str(self.engine.agents.get(who.agent, {}).get("version", "")),
+            }
+        )
         if decision.effect is not Effect.ALLOW:
             return AccessResult(decision, approval_id=approval_id)
         # The decision is on record before any data opens. Reading is the only action a
@@ -130,7 +168,12 @@ class Gateway:
         for row in rows:
             for column in decision.masked_columns:
                 row[column] = "***" if row[column] is not None else None
-        self.ledger.append({
-            "event": "opened", "request": seq, "rows": len(rows),
-            "masked": list(decision.masked_columns)})
+        self.ledger.append(
+            {
+                "event": "opened",
+                "request": seq,
+                "rows": len(rows),
+                "masked": list(decision.masked_columns),
+            }
+        )
         return AccessResult(decision, rows)

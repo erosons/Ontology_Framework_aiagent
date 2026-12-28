@@ -36,8 +36,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{item['role_only']:<10} {item['gate']:<6} {item['request']}: {item['reason']}")
             if item["rows"]:
                 print(f"{'':<17} opened {item['rows']}")
-        print(f"record: {results[-1]['ledger_entries']} entries, "
-              f"problems: {results[-1]['ledger_problems'] or 'none'}")
+        print(
+            f"record: {results[-1]['ledger_entries']} entries, "
+            f"problems: {results[-1]['ledger_problems'] or 'none'}"
+        )
     elif args.command == "serve":
         import uvicorn
 
@@ -52,8 +54,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         engine = PolicyEngine.load(args.folder)
         if args.command == "check":
-            print(f"ok: {len(engine.ontology.classes)} classes, {len(engine.resources)} resources, "
-                  f"policy version {engine.version}")
+            print(
+                f"ok: {len(engine.ontology.classes)} classes, {len(engine.resources)} resources, "
+                f"policy version {engine.version}"
+            )
         elif args.command == "export-ossie":
             print(ossie.dump(engine.ontology, "energy"), end="")
         else:

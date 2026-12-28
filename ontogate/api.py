@@ -53,8 +53,10 @@ def create_app(gate: Gateway, issue_agent: Callable[[str, str, str], str]) -> Fa
     def open_task(body: TaskIn, who: Token):
         task = guarded(gate.open_task, who, body.agent, body.purpose, body.projects)
         return {
-            "task": task.id, "expires_at": task.expires_at,
-            "agent_token": issue_agent(task.person, task.agent, task.id)}
+            "task": task.id,
+            "expires_at": task.expires_at,
+            "agent_token": issue_agent(task.person, task.agent, task.id),
+        }
 
     @app.delete("/tasks/{task_id}", status_code=204)
     def close_task(task_id: str, who: Token):
@@ -66,11 +68,13 @@ def create_app(gate: Gateway, issue_agent: Callable[[str, str, str], str]) -> Fa
 
     @app.post("/requests")
     def request(body: RequestIn, who: Token):
-        result = guarded(
-            gate.request, who, body.resource, body.columns, body.action, body.limit)
+        result = guarded(gate.request, who, body.resource, body.columns, body.action, body.limit)
         return {
-            "effect": result.decision.effect, "code": result.decision.code,
-            "reason": result.decision.reason, "approval": result.approval_id,
-            "rows": result.rows}
+            "effect": result.decision.effect,
+            "code": result.decision.code,
+            "reason": result.decision.reason,
+            "approval": result.approval_id,
+            "rows": result.rows,
+        }
 
     return app

@@ -13,7 +13,8 @@ def ask(world, token):
 
 def test_expired_token_is_refused(world):
     token = world.issuer.for_agent(
-        "maria", "forecast-agent", world.forecast.id, ttl=timedelta(seconds=-1))
+        "maria", "forecast-agent", world.forecast.id, ttl=timedelta(seconds=-1)
+    )
     with pytest.raises(AuthenticationError):
         ask(world, token)
 

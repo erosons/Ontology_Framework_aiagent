@@ -14,8 +14,11 @@ def head(token):
 
 
 def test_full_flow(client, world):
-    task = client.post("/tasks", headers=head(world.maria), json={
-        "agent": "forecast-agent", "purpose": "load_forecast", "projects": ["forecasting"]}).json()
+    task = client.post(
+        "/tasks",
+        headers=head(world.maria),
+        json={"agent": "forecast-agent", "purpose": "load_forecast", "projects": ["forecasting"]},
+    ).json()
     agent = head(task["agent_token"])
     body = {"resource": "demand_archive", "columns": ["megawatts"]}
     first = client.post("/requests", headers=agent, json=body).json()
@@ -35,4 +38,6 @@ def test_identity_in_the_body_is_ignored(client, world):
 
 def test_missing_token(client):
     assert client.post("/requests", json={"resource": "x", "columns": ["y"]}).status_code in (
-        401, 403)
+        401,
+        403,
+    )
