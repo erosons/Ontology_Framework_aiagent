@@ -5,17 +5,20 @@ import pytest
 from ontogate.gateway import NotAllowed
 
 
-@pytest.mark.parametrize("resource,columns,effect,code", [
-    ("regional_demand", ["megawatts"], "allow", "all_agree"),
-    ("meter_reads", ["kilowatt_hours"], "deny", "purpose_prohibits"),
-    ("supply_contracts", ["price"], "ask", "not_needed"),
-    ("demand_archive", ["megawatts"], "ask", "outside_task"),
-    ("new_upload", ["value"], "deny", "unclassified"),
-    ("missing", ["x"], "deny", "unknown_resource"),
-    ("regional_demand", ["megawatts", "nope"], "deny", "unknown_column"),
-    ("regional_demand", ["megawatts; DROP TABLE x"], "deny", "unknown_column"),
-    ("regional_demand", [], "deny", "unknown_column"),
-])
+@pytest.mark.parametrize(
+    "resource,columns,effect,code",
+    [
+        ("regional_demand", ["megawatts"], "allow", "all_agree"),
+        ("meter_reads", ["kilowatt_hours"], "deny", "purpose_prohibits"),
+        ("supply_contracts", ["price"], "ask", "not_needed"),
+        ("demand_archive", ["megawatts"], "ask", "outside_task"),
+        ("new_upload", ["value"], "deny", "unclassified"),
+        ("missing", ["x"], "deny", "unknown_resource"),
+        ("regional_demand", ["megawatts", "nope"], "deny", "unknown_column"),
+        ("regional_demand", ["megawatts; DROP TABLE x"], "deny", "unknown_column"),
+        ("regional_demand", [], "deny", "unknown_column"),
+    ],
+)
 def test_forecast_decisions(world, resource, columns, effect, code):
     result = world.gate.request(world.f_token, resource, columns)
     assert (result.decision.effect, result.decision.code) == (effect, code)
@@ -77,8 +80,14 @@ def test_another_person_cannot_approve(world):
 
 def test_approval_never_overrides_a_prohibition(world):
     decision = world.gate.engine.decide(
-        person="maria", agent="forecast-agent", task=world.forecast, action="read",
-        resource="meter_reads", columns=("meter_id",), approved=True)
+        person="maria",
+        agent="forecast-agent",
+        task=world.forecast,
+        action="read",
+        resource="meter_reads",
+        columns=("meter_id",),
+        approved=True,
+    )
     assert decision.code == "purpose_prohibits"
 
 
@@ -95,8 +104,11 @@ def test_retiring_an_agent_ends_access_at_once(world):
 
 
 def test_task_limits(world):
-    for projects, ttl in ((["unknown"], timedelta(hours=1)), ([], timedelta(hours=1)),
-                          (["forecasting"], timedelta(days=9))):
+    for projects, ttl in (
+        (["unknown"], timedelta(hours=1)),
+        ([], timedelta(hours=1)),
+        (["forecasting"], timedelta(days=9)),
+    ):
         with pytest.raises(NotAllowed):
             world.gate.open_task(world.maria, "forecast-agent", "load_forecast", projects, ttl)
 

@@ -190,6 +190,4 @@ class PolicyEngine:
                     Effect.ASK, "outside_task", "The data is outside the approved task.", **limits
                 )
         code = "approved" if approved else "all_agree"
-        return Decision(
-            Effect.ALLOW, code, "Person, agent, purpose, and task agree.", **limits
-        )
+        return Decision(Effect.ALLOW, code, "Person, agent, purpose, and task agree.", **limits)

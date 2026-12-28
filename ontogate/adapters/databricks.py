@@ -28,5 +28,6 @@ def tag_statements(engine: PolicyEngine) -> list[str]:
             if data_class:
                 lines.append(
                     f"ALTER TABLE {table} ALTER COLUMN {_quoted(column)} "
-                    f"SET TAGS ('{TAG}' = '{data_class}');")
+                    f"SET TAGS ('{TAG}' = '{data_class}');"
+                )
     return lines

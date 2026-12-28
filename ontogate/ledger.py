@@ -63,7 +63,8 @@ class Ledger:
         self.anchor = anchor or MemoryAnchor()
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS ledger (seq INTEGER PRIMARY KEY, body TEXT NOT NULL, "
-            "previous TEXT NOT NULL, digest TEXT NOT NULL)")
+            "previous TEXT NOT NULL, digest TEXT NOT NULL)"
+        )
 
     @staticmethod
     def digest(seq: int, previous: str, body: str) -> str:
@@ -71,16 +72,19 @@ class Ledger:
 
     def append(self, entry: dict) -> int:
         body = json.dumps(
-            {"time": datetime.now(UTC).isoformat(), **entry}, sort_keys=True, separators=(",", ":"))
+            {"time": datetime.now(UTC).isoformat(), **entry}, sort_keys=True, separators=(",", ":")
+        )
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
                 row = self._db.execute(
-                    "SELECT seq, digest FROM ledger ORDER BY seq DESC LIMIT 1").fetchone()
+                    "SELECT seq, digest FROM ledger ORDER BY seq DESC LIMIT 1"
+                ).fetchone()
                 seq, previous = (row[0] + 1, row[1]) if row else (1, START)
                 digest = self.digest(seq, previous, body)
                 self._db.execute(
-                    "INSERT INTO ledger VALUES (?,?,?,?)", (seq, body, previous, digest))
+                    "INSERT INTO ledger VALUES (?,?,?,?)", (seq, body, previous, digest)
+                )
                 self.anchor.write(seq, digest)
                 self._db.execute("COMMIT")
             except BaseException:

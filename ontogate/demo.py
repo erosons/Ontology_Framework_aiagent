@@ -34,8 +34,12 @@ def build(folder: str | Path, ledger: Ledger | None = None) -> tuple[Gateway, To
     data.executescript(DATA)
     issuer = TokenIssuer()
     gate = Gateway(
-        PolicyEngine.load(folder), TokenVerifier(issuer.public_key), TaskStore(),
-        ledger or Ledger(), SQLiteBackend(data))
+        PolicyEngine.load(folder),
+        TokenVerifier(issuer.public_key),
+        TaskStore(),
+        ledger or Ledger(),
+        SQLiteBackend(data),
+    )
     return gate, issuer
 
 
@@ -58,19 +62,39 @@ def run(folder: str | Path) -> list[dict]:
 
     def step(label, person, token, resource, columns, action="read"):
         result = gate.request(token, resource, columns, action)
-        out.append({
-            "request": label, "role_only": role_only(gate.engine, person, resource),
-            "gate": result.decision.effect.value, "reason": result.decision.reason,
-            "rows": result.rows})
+        out.append(
+            {
+                "request": label,
+                "role_only": role_only(gate.engine, person, resource),
+                "gate": result.decision.effect.value,
+                "reason": result.decision.reason,
+                "rows": result.rows,
+            }
+        )
         return result
 
-    step("Forecast uses regional demand", "maria", f_token, "regional_demand",
-         ["region", "megawatts"])
-    step("Forecast opens meter readings", "maria", f_token, "meter_reads",
-         ["meter_id", "kilowatt_hours"])
+    step(
+        "Forecast uses regional demand",
+        "maria",
+        f_token,
+        "regional_demand",
+        ["region", "megawatts"],
+    )
+    step(
+        "Forecast opens meter readings",
+        "maria",
+        f_token,
+        "meter_reads",
+        ["meter_id", "kilowatt_hours"],
+    )
     step("Forecast opens a supply contract", "maria", f_token, "supply_contracts", ["price"])
-    asked = step("Forecast opens another project's demand data", "maria", f_token,
-                 "demand_archive", ["megawatts"])
+    asked = step(
+        "Forecast opens another project's demand data",
+        "maria",
+        f_token,
+        "demand_archive",
+        ["megawatts"],
+    )
     gate.answer(maria, asked.approval_id, True)
     step("Same request after Maria approves", "maria", f_token, "demand_archive", ["megawatts"])
     step("Forecast opens an unclassified table", "maria", f_token, "new_upload", ["value"])
@@ -78,8 +102,13 @@ def run(folder: str | Path) -> list[dict]:
     step("Billing opens an invoice", "sam", b_token, "invoices", ["amount", "card_reference"])
     step("Billing also asks for the email", "sam", b_token, "invoices", ["amount", "email"])
     gate.close_task(maria, forecast.id)
-    step("Forecast continues after the task closes", "maria", f_token, "regional_demand",
-         ["megawatts"])
+    step(
+        "Forecast continues after the task closes",
+        "maria",
+        f_token,
+        "regional_demand",
+        ["megawatts"],
+    )
     problems = gate.ledger.verify()
     out.append({"ledger_entries": len(gate.ledger.entries()), "ledger_problems": problems})
     return out
