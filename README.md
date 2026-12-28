@@ -81,6 +81,10 @@ Details and versions are in [integrations](docs/integrations.md). This project i
 - It has not been tested with a live AI agent, a live Databricks workspace, or a real company.
 - It does not make an organization compliant with any law or standard.
 
+## Contributing
+
+Samson Eromonsei maintains this project. Changes go through a pull request; see [CONTRIBUTING](CONTRIBUTING.md). Parts of the code and documents were drafted with AI assistance.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).

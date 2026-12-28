@@ -7,6 +7,7 @@ name = "ontogate"
 version = "0.1.0"
 description = "A purpose-aware policy gate for AI agents, driven by an ontology"
 readme = "README.md"
+maintainers = [{ name = "Samson Eromonsei" }]
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 dependencies = ["rdflib>=7", "PyYAML>=6", "PyJWT[crypto]>=2.8"]
@@ -14,10 +15,13 @@ dependencies = ["rdflib>=7", "PyYAML>=6", "PyJWT[crypto]>=2.8"]
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn>=0.29"]
 databricks = ["databricks-sql-connector>=3"]
-dev = ["pytest>=8", "ruff>=0.5", "fastapi>=0.110", "httpx>=0.27", "jsonschema>=4.20"]
+dev = ["pytest>=8", "ruff>=0.17,<0.18", "fastapi>=0.110", "httpx>=0.27", "jsonschema>=4.20"]
 
 [project.scripts]
 ontogate = "ontogate.cli:main"
+
+[project.urls]
+Repository = "https://github.com/erosons/Ontology_Framework_aiagent"
 
 [tool.setuptools.packages.find]
 include = ["ontogate*"]
