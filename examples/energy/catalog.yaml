@@ -1,0 +1,32 @@
+# Which real tables exist, what they hold, and which project they belong to.
+# A column with no class takes the class of its table.
+resources:
+  regional_demand:
+    table: energy.forecast.regional_demand
+    class: AggregateDemand
+    project: forecasting
+    columns: { region: null, hour: null, megawatts: null }
+  demand_archive:
+    table: energy.archive.demand_archive
+    class: AggregateDemand
+    project: archive
+    columns: { region: null, hour: null, megawatts: null }
+  meter_reads:
+    table: energy.forecast.meter_reads
+    class: PersonalUsage
+    project: forecasting
+    columns: { meter_id: null, hour: null, kilowatt_hours: null }
+  invoices:
+    table: energy.billing.invoices
+    class: BillingRecord
+    project: billing
+    columns: { invoice_id: null, amount: null, email: ContactDetail, card_reference: PaymentDetail }
+  supply_contracts:
+    table: energy.legal.supply_contracts
+    class: SupplyContract
+    project: legal
+    columns: { supplier: null, price: null }
+  new_upload:
+    table: energy.forecast.new_upload
+    project: forecasting
+    columns: { value: null }

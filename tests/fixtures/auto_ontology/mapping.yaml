@@ -1,0 +1,24 @@
+version: 0.3.0.dev0
+name: energy_mapping
+description: Maps the energy_ontology onto the energy semantic model
+ontology_ref:
+  name: energy_ontology
+  iri: ./ontology.yaml
+semantic_model_ref:
+  name: energy
+  iri: ./semantic_model.yaml
+concept_mappings:
+- concept: RegionalDemand
+  object_mappings:
+  - expression: regional_demand.region
+  link_mappings:
+  - object_mapping:
+      expression: regional_demand.region
+    children:
+    - object_mapping:
+        concept: Decimal
+        expression: regional_demand.megawatts
+      relationship: megawatts
+- concept: MeterReads
+  object_mappings:
+  - expression: meter_reads.meter_id

@@ -1,0 +1,40 @@
+# Who may do what, and for which purpose. Invented for the example.
+roles:
+  operations_manager: { may_read: [AggregateDemand, CustomerData, LegalData] }
+  billing_specialist: { may_read: [BillingRecord, ContactDetail] }
+
+people:
+  maria: { roles: [operations_manager] }
+  sam: { roles: [billing_specialist] }
+
+agents:
+  forecast-agent:
+    owner: Load Forecasting
+    version: "1.2"
+    status: active
+    review_by: 2099-12-31
+    actions: [read]
+    purposes: [load_forecast]
+  billing-agent:
+    owner: Customer Billing
+    version: "0.9"
+    status: active
+    review_by: 2099-12-31
+    actions: [read]
+    purposes: [billing_support]
+  old-forecast-agent:
+    owner: Load Forecasting
+    version: "0.4"
+    status: retired
+    actions: [read]
+    purposes: [load_forecast]
+
+purposes:
+  load_forecast:
+    needs: [AggregateDemand]
+    prohibits: [CustomerData]
+    max_rows: 500
+  billing_support:
+    needs: [BillingRecord]
+    mask: [PaymentDetail]
+    max_rows: 50

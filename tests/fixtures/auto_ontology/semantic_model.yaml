@@ -1,0 +1,118 @@
+version: 0.3.0.dev0
+name: energy
+datasets:
+- name: regional_demand
+  source: energy.forecast.regional_demand
+  description: Totals
+  primary_key:
+  - region
+  fields:
+  - name: region
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: region
+    datatype: String
+  - name: megawatts
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: megawatts
+    datatype: Decimal
+- name: meter_reads
+  source: energy.forecast.meter_reads
+  description: One meter
+  primary_key:
+  - meter_id
+  fields:
+  - name: meter_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: meter_id
+    datatype: String
+nonportable_extensions:
+- vendor_name: NVIDIA_AUTO_ONTOLOGY
+  data:
+    model_name: energy
+    native_document:
+      data_layer:
+        databases:
+        - dialect: ''
+          id: 2ff4d327-6706-5df0-9842-379c97f865e3
+          schemas:
+          - database_name: energy
+            id: d50c8901-d462-5c2c-bdfb-d0127a077a35
+            name: forecast
+            tables:
+            - columns:
+              - description: ''
+                id: 6b7544cf-f94e-5c89-9927-59353d6c9767
+                is_nullable: false
+                is_unique: true
+                name: meter_id
+                sample_values: []
+                type: TEXT
+              description: One meter
+              id: 5ad94ded-49d5-5ee1-bf18-2ddc0c4a0b08
+              name: meter_reads
+              pk:
+              - meter_id
+              type: ''
+            - columns:
+              - description: ''
+                id: 7046254a-ae67-5d39-9a84-569fe18bf428
+                is_nullable: false
+                is_unique: true
+                name: region
+                sample_values: []
+                type: TEXT
+              - description: ''
+                id: 8b38db72-6c7b-5362-bd81-9f495b48601f
+                is_nullable: true
+                is_unique: false
+                name: megawatts
+                sample_values: []
+                type: DECIMAL
+              description: Totals
+              id: 92d65db1-94d2-58f6-9b5b-4b32a0b5b2d8
+              name: regional_demand
+              pk:
+              - region
+              type: ''
+        foreign_keys: []
+        joins: []
+      semantic_layer:
+        custom_analyses: []
+        semantic_fks: []
+        sql_attributes:
+          bridge_table: []
+          manual: []
+          sql: []
+          table: []
+        terms:
+        - columns_attributes:
+          - column_id: 7046254a-ae67-5d39-9a84-569fe18bf428
+            description: ''
+            id: 9364de76-e751-5fa9-9305-906fa7b509a1
+            name: region
+          - column_id: 8b38db72-6c7b-5362-bd81-9f495b48601f
+            description: ''
+            id: 59125b88-3282-5537-9f42-fd7cfd732e3b
+            name: megawatts
+          description: Totals
+          id: d5400f2f-603d-5507-970c-808d7da8d34d
+          name: regional_demand
+          represents:
+          - 92d65db1-94d2-58f6-9b5b-4b32a0b5b2d8
+        - columns_attributes:
+          - column_id: 6b7544cf-f94e-5c89-9927-59353d6c9767
+            description: ''
+            id: a141b1f7-c860-5089-9a17-89a3e8019878
+            name: meter_id
+          description: One meter
+          id: dca07c00-1698-5ce0-9d4e-5d0a5c2e09dc
+          name: meter_reads
+          represents:
+          - 5ad94ded-49d5-5ee1-bf18-2ddc0c4a0b08
+      zones: []

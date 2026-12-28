@@ -1,0 +1,34 @@
+version: 0.3.0.dev0
+name: energy_ontology
+description: Business concepts of the energy semantic model
+ontology:
+- concept: RegionalDemand
+  type: EntityType
+  description: Totals
+  identify_by:
+  - region
+  relationships:
+  - name: region
+    roles:
+    - concept: String
+    multiplicity: OneToOne
+    verbalizes:
+    - '{RegionalDemand} is identified by region {String}'
+  - name: megawatts
+    roles:
+    - concept: Decimal
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{RegionalDemand} has megawatts {Decimal}'
+- concept: MeterReads
+  type: EntityType
+  description: One meter
+  identify_by:
+  - meter_id
+  relationships:
+  - name: meter_id
+    roles:
+    - concept: String
+    multiplicity: OneToOne
+    verbalizes:
+    - '{MeterReads} is identified by meter id {String}'

@@ -1,0 +1,53 @@
+# A small, invented energy ontology. It imports into Unity Catalog OSS (ontology branch).
+@prefix ex:   <https://example.org/energy/> .
+@prefix dom:  <https://example.org/domains/> .
+@prefix tab:  <https://example.org/tables/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uc:   <https://unitycatalog.io/ns/knowledge#> .
+
+tab:demand      a uc:Table ; uc:fullName "energy.forecast.regional_demand" .
+tab:meters      a uc:Table ; uc:fullName "energy.forecast.meter_reads" .
+tab:invoices    a uc:Table ; uc:fullName "energy.billing.invoices" .
+tab:contracts   a uc:Table ; uc:fullName "energy.legal.supply_contracts" .
+tab:positions   a uc:Table ; uc:fullName "energy.trading.positions" .
+
+ex:EnterpriseData a owl:Class ; rdfs:label "Enterprise data" ; skos:inScheme dom:energy ;
+  skos:definition "Any data the company holds." .
+
+ex:AggregateDemand a owl:Class ; rdfs:label "Aggregate demand" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:EnterpriseData ; uc:mapsTo tab:demand ;
+  skos:definition "Electricity use totaled by region and hour. It identifies no customer." .
+
+ex:CustomerData a owl:Class ; rdfs:label "Customer data" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:EnterpriseData ;
+  skos:definition "Data about an identifiable customer." .
+
+ex:PersonalUsage a owl:Class ; rdfs:label "Personal usage" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:CustomerData ; uc:mapsTo tab:meters ;
+  skos:definition "Electricity use at one customer's meter." .
+
+ex:ContactDetail a owl:Class ; rdfs:label "Contact detail" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:CustomerData ;
+  skos:definition "A customer's name, address, phone number, or email." .
+
+ex:BillingRecord a owl:Class ; rdfs:label "Billing record" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:CustomerData ; uc:mapsTo tab:invoices ;
+  skos:definition "What a customer was charged." .
+
+ex:PaymentDetail a owl:Class ; rdfs:label "Payment detail" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:BillingRecord ;
+  skos:definition "How a customer pays, such as a card or bank reference." .
+
+ex:LegalData a owl:Class ; rdfs:label "Legal data" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:EnterpriseData ;
+  skos:definition "Contracts and legal files." .
+
+ex:SupplyContract a owl:Class ; rdfs:label "Supply contract" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:LegalData ; uc:mapsTo tab:contracts ;
+  skos:definition "Terms agreed with an electricity supplier." .
+
+ex:TradingPosition a owl:Class ; rdfs:label "Trading position" ; skos:inScheme dom:energy ;
+  rdfs:subClassOf ex:EnterpriseData ; uc:mapsTo tab:positions ;
+  skos:definition "What the company has bought or sold ahead of delivery." .
